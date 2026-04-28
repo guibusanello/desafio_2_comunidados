@@ -1,0 +1,81 @@
+// Modelo Dimensional — Desafio 2
+// E-commerce de Eletrônicos
+// Gerado com dbdiagram.io
+
+Table dim_produto {
+  produto_id int [pk]
+  produto varchar
+  categoria varchar
+  marca varchar
+  fornecedor varchar
+  estoque_atual int
+  estoque_minimo int
+  centro_distribuicao varchar
+}
+
+Table dim_cliente {
+  cliente_id int [pk]
+}
+
+Table dim_tempo {
+  data date [pk]
+  dia int
+  mes int
+  ano int
+  trimestre int
+  dia_semana int
+  fim_de_semana boolean
+}
+
+Table dim_localidade {
+  localidade_id int [pk]
+  cidade varchar
+  estado varchar
+}
+
+Table dim_canal_venda {
+  canal_venda_id int [pk]
+  canal_venda varchar
+}
+
+Table dim_pagamento {
+  forma_pagamento_id int [pk]
+  forma_pagamento varchar
+}
+
+Table fato_vendas {
+  pedido_id int [pk]
+  data_pedido date [ref: > dim_tempo.data]
+  cliente_id int [ref: > dim_cliente.cliente_id]
+  produto_id int [ref: > dim_produto.produto_id]
+  canal_venda_id int [ref: > dim_canal_venda.canal_venda_id]
+  pagamento_id int [ref: > dim_pagamento.forma_pagamento_id]
+  localidade_id int [ref: > dim_localidade.localidade_id]
+  quantidade int
+  preco_unitario double
+  desconto double
+  frete double
+  valor_total double
+  status_pedido varchar
+}
+
+Table fato_devolucoes {
+  devolucao_id int [pk]
+  pedido_id int [ref: > fato_vendas.pedido_id]
+  cliente_id int [ref: > dim_cliente.cliente_id]
+  produto_id int [ref: > dim_produto.produto_id]
+  data_devolucao date [ref: > dim_tempo.data]
+  quantidade_devolvida int
+  valor_devolvido double
+  motivo_devolucao varchar
+  status_devolucao varchar
+}
+
+Table fato_estoque {
+  produto_id int [ref: > dim_produto.produto_id]
+  estoque_inicial int
+  entradas_periodo int
+  estoque_atual int
+  estoque_minimo int
+  custo_unitario double
+}
